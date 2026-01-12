@@ -109,6 +109,32 @@ static void endIndoor()
     glEnable(GL_LIGHT0);
 }
 
+// Iluminação mista: sol + lâmpada interna (para paredes de fronteira)
+static void beginMixedLighting(float wx, float wz)
+{
+    // Mantém o sol ativo (GL_LIGHT0)
+    glEnable(GL_LIGHT0);
+
+    // Adiciona lâmpada interna
+    glEnable(GL_LIGHT1);
+
+    // Ambiente intermediário entre outdoor e indoor
+    GLfloat kAmbientMixed[] = {0.28f, 0.21f, 0.22f, 1.0f}; // blend entre os dois
+    glLightModelfv(GL_LIGHT_MODEL_AMBIENT, kAmbientMixed);
+
+    float f = flickerFluorescente(tempo);
+    float intensity = 0.8f * f; // intensidade um pouco menor que indoor puro
+
+    setIndoorLampAt(wx, wz, intensity);
+}
+
+static void endMixedLighting()
+{
+    glDisable(GL_LIGHT1);
+    glLightModelfv(GL_LIGHT_MODEL_AMBIENT, kAmbientOutdoor);
+    glEnable(GL_LIGHT0);
+}
+
 static void desenhaQuadTeto(float x, float z, float tile, float tilesUV)
 {
     float half = tile * 0.5f;
@@ -281,6 +307,53 @@ static void desenhaTileSangue(float x, float z)
     glUseProgram(0);
 }
 
+// Helper: verifica se um tile é indoor (chão ou parede)
+static bool isIndoorTile(char c)
+{
+    return (c == '2' || c == '3'); // parede interna ou chão interno
+}
+
+// Helper: verifica se um tile é outdoor (chão ou parede)
+static bool isOutdoorTile(char c)
+{
+    return (c == '0' || c == '1'); // chão externo ou parede externa
+}
+
+// Detecta se uma parede está na fronteira indoor/outdoor
+static bool isWallAtBoundary(const MapLoader &map, int x, int z)
+{
+    const auto &data = map.data();
+    int H = map.getHeight();
+    int W = (int)data[0].size();
+
+    bool hasIndoorNeighbor = false;
+    bool hasOutdoorNeighbor = false;
+
+    // Verifica vizinhos nas 4 direções cardinais
+    int dx[] = {-1, 1, 0, 0};
+    int dz[] = {0, 0, -1, 1};
+
+    for (int i = 0; i < 4; i++)
+    {
+        int nx = x + dx[i];
+        int nz = z + dz[i];
+
+        // Verifica bounds
+        if (nx >= 0 && nx < W && nz >= 0 && nz < H)
+        {
+            char neighbor = data[nz][nx];
+
+            if (isIndoorTile(neighbor))
+                hasIndoorNeighbor = true;
+            if (isOutdoorTile(neighbor))
+                hasOutdoorNeighbor = true;
+        }
+    }
+
+    // É fronteira se tem vizinhos de ambos os tipos
+    return hasIndoorNeighbor && hasOutdoorNeighbor;
+}
+
 void drawLevel(const MapLoader &map)
 {
     const auto &data = map.data();
@@ -298,7 +371,6 @@ void drawLevel(const MapLoader &map)
 
             char c = data[z][x];
 
-            // TIRAR A RESPOSNABILIDADE DO TILE DAQUI
             if (c == '0') // chão A (outdoor)
                 desenhaTileChao(wx, wz, texChao, false);
             else if (c == '3') // chão B (indoor, tem teto)
@@ -308,17 +380,39 @@ void drawLevel(const MapLoader &map)
                 endIndoor();
             }
             else if (c == '1') // parede A (outdoor)
-                desenhaParede(wx, wz, texParede);
+            {
+                // Verifica se é parede de fronteira
+                if (isWallAtBoundary(map, x, z))
+                {
+                    beginMixedLighting(wx, wz);
+                    desenhaParede(wx, wz, texParede);
+                    endMixedLighting();
+                }
+                else
+                {
+                    desenhaParede(wx, wz, texParede);
+                }
+            }
             else if (c == '2') // parede B (indoor)
             {
-                beginIndoor(wx, wz);
-                desenhaParede(wx, wz, texParedeInterna);
-                endIndoor();
+                // Verifica se é parede de fronteira
+                if (isWallAtBoundary(map, x, z))
+                {
+                    beginMixedLighting(wx, wz);
+                    desenhaParede(wx, wz, texParedeInterna);
+                    endMixedLighting();
+                }
+                else
+                {
+                    beginIndoor(wx, wz);
+                    desenhaParede(wx, wz, texParedeInterna);
+                    endIndoor();
+                }
             }
             else if (c == 'L')
             {
                 // lava é shader: não pega GL_LIGHT0/1.
-                // Se quiser “indoor” com lava escura/clara, a gente ajusta no shader depois.
+                // Se quiser "indoor" com lava escura/clara, a gente ajusta no shader depois.
                 desenhaTileLava(wx, wz);
             }
             else if (c == 'B')

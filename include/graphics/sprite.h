@@ -6,11 +6,11 @@
 class Sprite {
 public:
     float x, y, z;
-    float width, height;
+    float size;  // tamanho do cubo
     GLuint textureID;
 
-    Sprite(float x, float y, float z, float w, float h, GLuint tex);
-    void draw(float camYaw);
+    Sprite(float x, float y, float z, float size, GLuint tex);
+    void draw(float camX, float camY, float camZ);  // precisa da posição da câmera para billboard
 };
 
 #endif

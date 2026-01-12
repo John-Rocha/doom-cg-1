@@ -98,21 +98,27 @@ bool gameInit(const char *mapPath)
     // Skybox init
     gSkybox.init();
     
-    // Init Sprites
+    // Init Sprites (cubos 3D texturizados)
     gSprites.clear();
-    // Spawn point is approx Grid(17,5) -> World(68, 20)
-    
-    // Enemy (540) - um pouco a frente do spawn
-    // X=68, Z=25
-    gSprites.push_back(Sprite(68.0f, 0.0f, 25.0f, 2.5f, 2.5f, gAssets.texEnemy));
+    // Map: 35x31, TILE=4.0
+    // offsetX=-70, offsetZ=-62
+    // Spawn: Grid(17,5) = World(0.0, -40.0)
+    // Player eye at Y=1.5
 
-    // Item (100) - a esquerda
-    // X=64, Z=20
-    gSprites.push_back(Sprite(64.0f, 1.0f, 20.0f, 1.0f, 1.0f, gAssets.texItem));
+    // Enemy cube (540.png) - 1 tile ao norte do spawn
+    // Grid(17, 6) -> World(0, -36)
+    // Size 2.0 para presença intimidadora
+    gSprites.push_back(Sprite(0.0f, 0.0f, -36.0f, 2.0f, gAssets.texEnemy));
 
-    // Decor (081) - a direita
-    // X=72, Z=20
-    gSprites.push_back(Sprite(72.0f, 0.0f, 20.0f, 2.0f, 2.0f, gAssets.texDecor));
+    // Item cube (100.png) - 2 tiles a oeste do spawn
+    // Grid(15, 5) -> World(-8, -40)
+    // Size 0.8 para item coletável pequeno
+    gSprites.push_back(Sprite(-8.0f, 0.0f, -40.0f, 0.8f, gAssets.texItem));
+
+    // Decorative cube (081.png) - 2 tiles a leste do spawn
+    // Grid(19, 5) -> World(8, -40)
+    // Size 1.2 para decoração visível
+    gSprites.push_back(Sprite(8.0f, 0.0f, -40.0f, 1.2f, gAssets.texDecor));
 
     texChao = gAssets.texChao;
     texParede = gAssets.texParede;
@@ -172,10 +178,10 @@ void gameRender()
     gSkybox.draw(camX, camY, camZ);
 
     drawLevel(gLevel.map);
-    
-    // Draw Sprites [NEW]
+
+    // Draw 3D cube sprites com billboard (sempre voltados para a câmera)
     for (size_t i = 0; i < gSprites.size(); i++) {
-        gSprites[i].draw(yaw);
+        gSprites[i].draw(camX, camY, camZ);
     }
 
     glutSwapBuffers();
