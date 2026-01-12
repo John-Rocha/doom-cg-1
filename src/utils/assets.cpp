@@ -13,6 +13,10 @@ bool loadAssets(GameAssets &a)
     a.texParedeInterna = carregaTextura("assets/060.png");
     a.texTeto = carregaTextura("assets/081.png");
 
+    a.texEnemy = carregaTextura("assets/540.png");
+    a.texItem  = carregaTextura("assets/100.png");
+    a.texDecor = carregaTextura("assets/081.png");
+
     a.progSangue = criaShader("shaders/blood.vert", "shaders/blood.frag");
     a.progLava = criaShader("shaders/lava.vert", "shaders/lava.frag");
 

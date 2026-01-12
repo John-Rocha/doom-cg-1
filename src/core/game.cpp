@@ -7,11 +7,13 @@
 #include "input/input.h"
 #include "graphics/drawlevel.h"
 #include "core/movement.h"
-#include "graphics/skybox.h" // [NEW]
+#include "graphics/skybox.h"
+#include "graphics/sprite.h" // [NEW]
 
 #include "common_gl.h"
 
 #include <cmath>
+#include <vector> // [NEW]
 
 GLuint texChao;
 GLuint texParede;
@@ -28,7 +30,8 @@ float tempo = 0.0f;
 
 static GameAssets gAssets;
 Level gLevel;
-static Skybox gSkybox; // [NEW]
+static Skybox gSkybox;
+static std::vector<Sprite> gSprites; // [NEW]
 
 static void setupIndoorLightOnce()
 {
@@ -92,8 +95,24 @@ bool gameInit(const char *mapPath)
     if (!loadAssets(gAssets))
         return false;
 
-    // Skybox init [NEW]
+    // Skybox init
     gSkybox.init();
+    
+    // Init Sprites
+    gSprites.clear();
+    // Spawn point is approx Grid(17,5) -> World(68, 20)
+    
+    // Enemy (540) - um pouco a frente do spawn
+    // X=68, Z=25
+    gSprites.push_back(Sprite(68.0f, 0.0f, 25.0f, 2.5f, 2.5f, gAssets.texEnemy));
+
+    // Item (100) - a esquerda
+    // X=64, Z=20
+    gSprites.push_back(Sprite(64.0f, 1.0f, 20.0f, 1.0f, 1.0f, gAssets.texItem));
+
+    // Decor (081) - a direita
+    // X=72, Z=20
+    gSprites.push_back(Sprite(72.0f, 0.0f, 20.0f, 2.0f, 2.0f, gAssets.texDecor));
 
     texChao = gAssets.texChao;
     texParede = gAssets.texParede;
@@ -149,10 +168,15 @@ void gameRender()
 
     setSunDirectionEachFrame();
 
-    // Draw Skybox first [NEW]
+    // Draw Skybox first
     gSkybox.draw(camX, camY, camZ);
 
     drawLevel(gLevel.map);
+    
+    // Draw Sprites [NEW]
+    for (size_t i = 0; i < gSprites.size(); i++) {
+        gSprites[i].draw(yaw);
+    }
 
     glutSwapBuffers();
 }

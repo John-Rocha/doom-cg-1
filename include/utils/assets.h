@@ -12,6 +12,11 @@ struct GameAssets
     GLuint texParedeInterna = 0;
     GLuint texTeto = 0;
 
+    // sprites
+    GLuint texEnemy = 0;
+    GLuint texItem = 0;
+    GLuint texDecor = 0;
+
     // shaders
     GLuint progSangue = 0;
     GLuint progLava = 0;
