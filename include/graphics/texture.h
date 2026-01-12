@@ -1,7 +1,7 @@
 #ifndef TEXTURE_H
 #define TEXTURE_H
 
-#include <GL/glut.h>
+#include "common_gl.h"
 
 GLuint carregaTextura(const char* arquivo);
 

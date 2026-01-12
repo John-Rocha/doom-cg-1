@@ -1,5 +1,5 @@
-#include <GL/glew.h>
-#include <GL/glut.h>
+// #include <GL/glew.h> removed (in common_gl.h)
+#include "common_gl.h"
 #include <cstdio>
 
 #include "core/app.h"
@@ -13,12 +13,14 @@ int main(int argc, char** argv)
     glutInitWindowSize(janelaW, janelaH);
     glutCreateWindow("Um dia vai ser DOOM");
 
+#ifndef __APPLE__
     GLenum err = glewInit();
     if (err != GLEW_OK)
     {
         std::printf("Erro GLEW: %s\n", glewGetErrorString(err));
         return 1;
     }
+#endif
 
     appInit();
 

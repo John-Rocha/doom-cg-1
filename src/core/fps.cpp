@@ -1,5 +1,5 @@
 #include "core/fps.h"
-#include <GL/glut.h>
+#include "common_gl.h"
 #include <cstdio>
 
 void fpsTickAndUpdateTitle(const char *baseTitle)

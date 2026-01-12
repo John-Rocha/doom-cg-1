@@ -4,9 +4,18 @@
 # - Suporta organização em src/ e headers em include/
 
 CXX       := g++
-CXXFLAGS  := -g -O0 -Wall -Wextra -Iinclude
-LDFLAGS   :=
-LDLIBS    := -lGLEW -lGL -lGLU -lglut
+CXXFLAGS  := -g -O0 -Wall -Wextra -Iinclude -DGL_SILENCE_DEPRECATION
+
+# Detect OS
+UNAME_S := $(shell uname -s)
+
+ifeq ($(UNAME_S),Darwin)
+	LDFLAGS   :=
+	LDLIBS    := -framework OpenGL -framework GLUT
+else
+	LDFLAGS   :=
+	LDLIBS    := -lGLEW -lGL -lGLU -lglut
+endif
 
 TARGET    := DoomLike
 BUILD_DIR := build

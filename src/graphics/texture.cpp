@@ -1,7 +1,7 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "utils/stb_image.h"
 
-#include <GL/glut.h>
+#include "common_gl.h"
 #include <cstdio>
 
 GLuint carregaTextura(const char *arquivo)

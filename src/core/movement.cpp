@@ -1,4 +1,4 @@
-#include <GL/glut.h>
+#include "common_gl.h"
 #include <cmath>
 
 #include "core/movement.h"

@@ -4,8 +4,8 @@
 #include "core/game.h"
 #include "core/config.h"
 
-#include <GL/glut.h>
-#include <GL/glu.h>
+#include "common_gl.h"
+#include "common_gl.h"
 
 static const char *kTitle = "Um dia vai ser DOOM";
 

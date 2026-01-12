@@ -7,8 +7,9 @@
 #include "input/input.h"
 #include "graphics/drawlevel.h"
 #include "core/movement.h"
+#include "graphics/skybox.h" // [NEW]
 
-#include <GL/glut.h>
+#include "common_gl.h"
 
 #include <cmath>
 
@@ -27,6 +28,7 @@ float tempo = 0.0f;
 
 static GameAssets gAssets;
 Level gLevel;
+static Skybox gSkybox; // [NEW]
 
 static void setupIndoorLightOnce()
 {
@@ -90,6 +92,9 @@ bool gameInit(const char *mapPath)
     if (!loadAssets(gAssets))
         return false;
 
+    // Skybox init [NEW]
+    gSkybox.init();
+
     texChao = gAssets.texChao;
     texParede = gAssets.texParede;
     texSangue = gAssets.texSangue;
@@ -143,6 +148,9 @@ void gameRender()
         0.0f, 1.0f, 0.0f);
 
     setSunDirectionEachFrame();
+
+    // Draw Skybox first [NEW]
+    gSkybox.draw(camX, camY, camZ);
 
     drawLevel(gLevel.map);
 

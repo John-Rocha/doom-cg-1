@@ -1,5 +1,5 @@
-#include <GL/glew.h>
-#include <GL/glut.h>
+#include "common_gl.h"
+#include "common_gl.h"
 #include <cmath>
 #include "graphics/drawlevel.h"
 #include "core/camera.h"
